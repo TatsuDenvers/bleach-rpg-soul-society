@@ -28,7 +28,7 @@ create table if not exists public.sekaimon_transits (
  direction text not null check(direction in ('outbound','returning')), passed_at timestamptz not null default now());
 alter table public.sekaimon_transits enable row level security;
 grant select,insert,delete on public.sekaimon_transits to authenticated;
-create policy sekaimon_transits_read on public.sekaimon_transits for select to authenticated using ((select private.is_admin()) or exists(select 1 from public.division_memberships d where d.user_id=(select auth.uid()) and d.division_name='Divisão 1' and d.rank_name='Capitão Geral') or user_id=(select auth.uid()));
+create policy sekaimon_transits_read on public.sekaimon_transits for select to authenticated using (true);
 create policy sekaimon_transits_insert on public.sekaimon_transits for insert to authenticated with check (user_id=(select auth.uid()) and exists(select 1 from public.sekaimon_state s where s.id=1 and s.is_open=true and s.seal_released=true));
 create policy sekaimon_transits_delete on public.sekaimon_transits for delete to authenticated using (user_id=(select auth.uid()) or (select private.is_admin()) or exists(select 1 from public.division_memberships d where d.user_id=(select auth.uid()) and d.division_name='Divisão 1' and d.rank_name='Capitão Geral'));
 create unique index if not exists sekaimon_one_active_transit_per_user on public.sekaimon_transits(user_id);
