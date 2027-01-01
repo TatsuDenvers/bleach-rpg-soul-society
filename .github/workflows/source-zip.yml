@@ -1,0 +1,21 @@
+name: Build source ZIP
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package project source
+        run: |
+          mkdir -p dist
+          zip -r dist/soul-society-rpg-sekaimon-atualizado.zip . -x '.git/*' 'dist/*'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: soul-society-rpg-sekaimon-atualizado
+          path: dist/soul-society-rpg-sekaimon-atualizado.zip
+          if-no-files-found: error
