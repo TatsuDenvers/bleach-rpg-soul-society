@@ -328,7 +328,7 @@ async function renderSekaimon(){
  const records=(transits||[]).map(t=>{
   const rank=t.rank_name||'Sem patente',country=t.country||'Não informado',sealed=t.seal_status!=='released';
   const request=t.user_id===session.user.id&&sealed&&!t.seal_requested_at?'<button data-sekaimon-request-seal="'+t.id+'">Solicitar liberação do meu selo</button>':(t.user_id===session.user.id&&t.seal_requested_at&&sealed?'<span class="pill">Solicitação enviada</span>':'');
-  const release=canSeal&&sealed&&t.seal_requested_at?'<button data-sekaimon-release-seal="'+t.id+'">Liberar selo solicitado</button>':'';
+  const release=canSeal&&sealed?(t.seal_requested_at?'<button data-sekaimon-release-seal="'+t.id+'">Liberar selo solicitado</button>':'<button disabled title="Aguardando o jogador solicitar a liberação">Aguardando solicitação do jogador</button>'):'';
   const returned=canManageReturns?'<div class="actions"><button data-sekaimon-return="'+t.id+'" data-return-type="mission">Retornou de missão</button><button class="danger" data-sekaimon-return="'+t.id+'" data-return-type="prisoner">Retornou preso · Divisão 6</button></div>':'';
   return '<article class="card" style="margin:10px 0"><div class="itemrow"><div><strong>'+esc(t.character_name||names.get(t.user_id)||'Shinigami')+'</strong><p class="muted small">Jogador: '+esc(names.get(t.user_id)||'Conta')+' · Patente: '+esc(rank)+' · País: '+esc(country)+'</p><p class="muted small">Travessia: '+new Date(t.passed_at).toLocaleString('pt-BR')+'</p></div><span class="pill">'+(sealed?'SELADO':'LIBERADO')+'</span></div><div class="actions">'+request+release+'</div>'+returned+'</article>';
  }).join('')||'<div class="empty">Nenhuma travessia ativa registrada.</div>';
