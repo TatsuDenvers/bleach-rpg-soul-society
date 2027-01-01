@@ -15,6 +15,13 @@ alter table public.sekaimon_transits
 alter table public.sekaimon_transits drop constraint if exists sekaimon_transits_seal_status_check;
 alter table public.sekaimon_transits add constraint sekaimon_transits_seal_status_check check (seal_status in ('sealed','released'));
 
+
+-- Toda a escrita passa pelas RPCs abaixo para garantir selamento e retorno auditáveis.
+drop policy if exists sekaimon_transits_insert on public.sekaimon_transits;
+drop policy if exists sekaimon_transits_delete on public.sekaimon_transits;
+revoke insert,update,delete on public.sekaimon_transits from authenticated;
+grant select on public.sekaimon_transits to authenticated;
+
 create or replace function public.sekaimon_authorize_sealing_unit(p_authorized boolean)
 returns void language plpgsql security definer set search_path to '' as $$
 begin
